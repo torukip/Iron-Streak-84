@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>IRON STREAK '84 // Tactical Daily Counter</title>
+  <style>
+    /* ==========================================================================
+       IRON STREAK '84 - ZERO-CDN SELF-CONTAINED TACTICAL STYLESHEET
+       Theme: Rocky IV x Jean-Claude Van Damme x Arnold (Predator Thermal HUD)
+       ========================================================================== */
+    :root {
+      --bg-void: #06090e;
+      --bg-panel: #0d131d;
+      --bg-card: #121a28;
+      --border-dim: #1e2d42;
+      --border-glow: #2f4b70;
+      --thermal-red: #ff2e1f;
+      --thermal-crimson: #b91c1c;
+      --thermal-amber: #ff9e00;
+      --predator-cyan: #00e5ff;
+      --predator-teal: #0284c7;
+      --armor-emerald: #10b981;
+      --text-bright: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-display: Impact, "Arial Black", "Helvetica Neue", sans-serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background-color: var(--bg-void);
+      color: var(--text-bright);
+      font-family: var(--font-ui);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Diagnostic Banner for Runtime Faults */
+    #errorBanner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: #991b1b;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-bottom: 2px solid #fca5a5;
+    }
+
+    /* CRT Scanline & Vignette Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background:
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.65) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+    }
+
+    /* Thermal Flash Burst */
+    .thermal-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 158, 0, 0.55) 0%, rgba(255, 46, 31, 0.35) 55%, rgba(0, 229, 255, 0.25) 100%);
+    }
+
+    @keyframes flashBurst {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    .thermal-flash.active {
+      animation: flashBurst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Screen Shake Animation */
+    @keyframes impactShake {
+      0% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-5px, 3px, 0); }
+      30% { transform: translate3d(5px, -3px, 0); }
+      45% { transform: translate3d(-4px, -2px, 0); }
+      60% { transform: translate3d(4px, 2px, 0); }
+      75% { transform: translate3d(-2px, 1px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    .hud-shake {
+      animation: impactShake 0.36s ease-out;
+    }
+
+    /* ==========================================================================
+       STRICT 100dvh 4-ZONE VIEWPORT SHELL
+       ========================================================================== */
+    .hud-shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)) 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ZONE 1: Top Header Bar */
+    .zone-top {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+      letter-spacing: 1.5px;
+      line-height: 1.05;
+      background: linear-gradient(90deg, #ffffff 0%, var(--thermal-amber) 55%, var(--thermal-red) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .mission-sub {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--predator-cyan);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      background: var(--bg-card);
+      color: var(--text-bright);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.muted {
+      color: var(--text-muted);
+      border-color: var(--border-dim);
+    }
+
+    /* ZONE 2: Telemetry Strip + 7-Day Log */
+    .zone-telemetry {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 5vw, 1.55rem);
+      line-height: 1.1;
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .val-streak { color: var(--thermal-amber); }
+    .val-total { color: var(--predator-cyan); }
+    .val-armor { color: var(--armor-emerald); }
+
+    .week-strip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .day-pip {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #1a2436;
+      border: 1px solid #26354d;
+      transition: all 0.2s ease;
+    }
+
+    .day-pip.pushed {
+      background: linear-gradient(90deg, var(--thermal-red), var(--thermal-amber));
+      border-color: var(--thermal-amber);
+      box-shadow: 0 0 8px rgba(255, 158, 0, 0.5);
+    }
+
+    .day-pip.frozen {
+      background: var(--predator-cyan);
+      border-color: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.55);
+    }
+
+    .day-pip.today {
+      outline: 1px solid rgba(255, 255, 255, 0.55);
+      outline-offset: 1px;
+    }
+
+    .day-tag {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ZONE 3: Center Stage (Arcade Trigger + Unclipped Auto-Scroll Message Bubble) */
+    .zone-center {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .button-bezel {
+      width: clamp(124px, 21vh, 182px);
+      height: clamp(124px, 21vh, 182px);
+      border-radius: 50%;
+      padding: 10px;
+      flex-shrink: 0;
+      background: conic-gradient(from 45deg, #334155, #0f172a, #475569, #0f172a, #334155);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.8),
+        inset 0 2px 4px rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arcade-btn {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid #ff8a80;
+      background: radial-gradient(circle at 35% 28%, #ff6b5b 0%, var(--thermal-red) 48%, #8f1108 100%);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      box-shadow:
+        0 8px 0 #5c0904,
+        0 14px 24px rgba(255, 46, 31, 0.45),
+        inset 0 4px 10px rgba(255, 255, 255, 0.38);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(5px) scale(0.97);
+      box-shadow:
+        0 3px 0 #5c0904,
+        0 6px 12px rgba(255, 46, 31, 0.4),
+        inset 0 2px 6px rgba(255, 255, 255, 0.3);
+    }
+
+    .arcade-btn.armed-locked {
+      border-color: #80f3ff;
+      background: radial-gradient(circle at 35% 28%, #38bdf8 0%, #0284c7 52%, #0c4a6e 100%);
+      box-shadow:
+        0 8px 0 #082f49,
+        0 14px 24px rgba(0, 229, 255, 0.35),
+        inset 0 4px 10px rgba(255, 255, 255, 0.38);
+    }
+
+    .arcade-btn.armed-locked:active {
+      transform: translateY(5px) scale(0.97);
+      box-shadow:
+        0 3px 0 #082f49,
+        0 6px 12px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-main {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 3.6vh, 1.85rem);
+      letter-spacing: 1.5px;
+      line-height: 1;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-sub {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Unclipped Flexible Message Bubble with Smooth Auto-Scroll */
+    .quip-box {
+      width: 100%;
+      flex: 0 1 auto;
+      min-height: 64px;
+      max-height: clamp(72px, 16vh, 118px);
+      background: linear-gradient(90deg, rgba(255, 46, 31, 0.14) 0%, var(--bg-card) 16%, var(--bg-card) 84%, rgba(0, 229, 255, 0.14) 100%);
+      border: 1px solid var(--border-glow);
+      border-left: 3px solid var(--thermal-amber);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-glow) transparent;
+      position: relative;
+    }
+
+    .quip-box::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .quip-box::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .quip-box::-webkit-scrollbar-thumb {
+      background: var(--border-glow);
+      border-radius: 999px;
+    }
+
+    .quip-inner {
+      width: 100%;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @keyframes quipPunch {
+      0% { transform: scale(0.985); border-left-color: var(--thermal-red); }
+      50% { transform: scale(1.008); border-left-color: var(--predator-cyan); }
+      100% { transform: scale(1); border-left-color: var(--thermal-amber); }
+    }
+
+    .quip-punch {
+      animation: quipPunch 0.32s ease-out;
+    }
+
+    .quip-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .quip-source {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--predator-cyan);
+      text-transform: uppercase;
+    }
+
+    /* Predator Tri-Dot Laser Reticle */
+    .tri-reticle {
+      width: 18px;
+      height: 15px;
+      position: relative;
+      flex-shrink: 0;
+      opacity: 0.45;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .tri-reticle.lock {
+      opacity: 1;
+      transform: scale(1.35) rotate(18deg);
+    }
+
+    .tri-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--thermal-red);
+      box-shadow: 0 0 6px var(--thermal-red);
+    }
+
+    .tri-dot.t1 { top: 1px; left: 7px; }
+    .tri-dot.t2 { bottom: 1px; left: 2px; }
+    .tri-dot.t3 { bottom: 1px; right: 2px; }
+
+    .quip-line {
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #ffffff;
+      line-height: 1.32;
+      word-wrap: break-word;
+      user-select: text;
+    }
+
+    /* ZONE 4: Footer Bar (Rank Badge, Progress Bar & Midnight Countdown) */
+    .zone-footer {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--thermal-amber);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .countdown-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--predator-cyan);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1a2436;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--thermal-red), var(--thermal-amber), var(--predator-cyan));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       OPS MODAL (16px Inputs to Prevent Mobile Auto-Zoom)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 12, 0.86);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      color: var(--thermal-amber);
+    }
+
+    .ops-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ops-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    /* 16px Font Size Prevents Mobile Safari/Chrome Auto-Zoom */
+    .ops-input, .ops-textarea {
+      width: 100%;
+      background: var(--bg-void);
+      color: var(--text-bright);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-ui);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .ops-input:focus, .ops-textarea:focus {
+      border-color: var(--predator-cyan);
+    }
+
+    .ops-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ops-btn {
+      flex: 1 1 auto;
+      background: var(--bg-card);
+      color: var(--text-bright);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ops-btn:active {
+      transform: scale(0.98);
+    }
+
+    .ops-btn.primary {
+      background: linear-gradient(90deg, #991b1b, #b45309);
+      border-color: var(--thermal-amber);
+    }
+
+    .ops-btn.cyan {
+      border-color: var(--predator-cyan);
+      color: var(--predator-cyan);
+    }
+
+    .ops-btn.danger {
+      border-color: var(--thermal-red);
+      color: #fca5a5;
+    }
+
+    /* 14-Day History Grid */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .hist-cell {
+      background: var(--bg-void);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 5px 2px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+
+    .hist-cell.pushed {
+      background: rgba(255, 158, 0, 0.2);
+      border-color: var(--thermal-amber);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .hist-cell.frozen {
+      background: rgba(0, 229, 255, 0.18);
+      border-color: var(--predator-cyan);
+      color: var(--predator-cyan);
+      font-weight: 700;
+    }
+
+    .ops-status {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: var(--armor-emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: none;
+      word-break: break-word;
+    }
+
+    .ops-status.visible {
+      display: block;
+    }
+
+    .ops-status.error {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* Short Screen Safeguards */
+    @media (max-height: 600px) {
+      .hud-shell {
+        gap: 5px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      .button-bezel {
+        width: 112px;
+        height: 112px;
+        padding: 8px;
+      }
+      .quip-box {
+        min-height: 54px;
+        max-height: 82px;
+        padding: 7px 10px;
+      }
+      .quip-line {
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="errorBanner" role="alert"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="thermal-flash" id="thermalFlash" aria-hidden="true"></div>
+
+  <main class="hud-shell" id="hudShell">
+    <!-- ZONE 1: TOP HEADER BAR -->
+    <header class="zone-top">
+      <div class="brand-block">
+        <h1 class="brand-title">IRON STREAK '84</h1>
+        <div class="mission-sub" id="missionDisplay">OBJ: DAILY IRON DISCIPLINE</div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="muteBtn" aria-label="Toggle Audio">SFX: ON</button>
+        <button type="button" class="pill-btn" id="opsOpenBtn" aria-label="Open Operations">OPS</button>
+      </div>
+    </header>
+
+    <!-- ZONE 2: TELEMETRY STRIP & 7-DAY HISTORY -->
+    <section class="zone-telemetry" aria-label="Streak Telemetry">
+      <div class="metrics-row">
+        <div class="metric-card">
+          <span class="metric-label">STREAK</span>
+          <span class="metric-val val-streak" id="streakVal">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">TOTAL PUSHES</span>
+          <span class="metric-val val-total" id="totalVal">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">CLOAK ARMOR</span>
+          <span class="metric-val val-armor" id="armorVal">0/2</span>
+        </div>
+      </div>
+      <div class="week-strip" id="weekStrip" aria-label="Last 7 Days"></div>
+    </section>
+
+    <!-- ZONE 3: CENTER STAGE (ARCADE PUSH TRIGGER + AUTO-SCROLL MESSAGE BUBBLE) -->
+    <section class="zone-center" aria-label="Daily Push Trigger">
+      <div class="button-bezel">
+        <button type="button" class="arcade-btn" id="mainPushBtn">
+          <span class="btn-main" id="btnMainLabel">PUSH</span>
+          <span class="btn-sub" id="btnSubLabel">1 PUSH / DAY</span>
+        </button>
+      </div>
+
+      <div class="quip-box" id="quipBox" aria-live="polite">
+        <div class="quip-inner">
+          <div class="quip-header-row">
+            <span class="quip-source" id="quipSource">CYBERDYNE HUD // READY</span>
+            <div class="tri-reticle" id="triReticle" aria-hidden="true">
+              <span class="tri-dot t1"></span>
+              <span class="tri-dot t2"></span>
+              <span class="tri-dot t3"></span>
+            </div>
+          </div>
+          <div class="quip-line" id="quipLine">"Do it! Do it NOW! Hit the button and forge unstoppable iron!"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONE 4: FOOTER (RANK BADGE, MILESTONE PROGRESS & MIDNIGHT COUNTDOWN) -->
+    <footer class="zone-footer">
+      <div class="footer-top">
+        <span class="rank-badge" id="rankBadge">RANK: SIBERIAN RECRUIT</span>
+        <span class="countdown-tag" id="countdownTag">NEXT: 00:00:00</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- COMPACT OPS MODAL -->
+  <div class="modal-backdrop" id="opsModal" role="dialog" aria-modal="true" aria-labelledby="opsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="opsModalTitle">TACTICAL OPS & DIAGNOSTICS</h2>
+        <button type="button" class="pill-btn" id="opsCloseBtn">CLOSE</button>
+      </div>
+
+      <div class="ops-group">
+        <label class="ops-label" for="missionInput">MISSION OBJECTIVE LABEL</label>
+        <div class="ops-row">
+          <input type="text" class="ops-input" id="missionInput" maxlength="42" placeholder="DAILY IRON DISCIPLINE" />
+          <button type="button" class="ops-btn primary" id="saveMissionBtn">SAVE</button>
+        </div>
+      </div>
+
+      <div class="ops-group">
+        <span class="ops-label">14-DAY COMBAT LOG (GOLD = PUSHED, CYAN = CLOAK SAVED)</span>
+        <div class="history-grid" id="historyGrid"></div>
+      </div>
+
+      <div class="ops-group">
+        <span class="ops-label">FIELD UTILITIES & SAFETY VALVES</span>
+        <div class="ops-row">
+          <button type="button" class="ops-btn danger" id="undoTodayBtn">UNDO TODAY</button>
+          <button type="button" class="ops-btn cyan" id="downloadIcsBtn">DAILY .ICS REMINDER</button>
+        </div>
+      </div>
+
+      <div class="ops-group">
+        <span class="ops-label">JSON DATA BACKUP / RESTORE</span>
+        <div class="ops-row">
+          <button type="button" class="ops-btn" id="exportJsonBtn">EXPORT JSON</button>
+          <button type="button" class="ops-btn" id="importJsonBtn">IMPORT JSON</button>
+        </div>
+        <textarea class="ops-textarea" id="jsonBuffer" rows="3" placeholder="Paste exported JSON backup here to restore..."></textarea>
+      </div>
+
+      <div class="ops-group">
+        <span class="ops-label">AUTOMATED SYSTEM INTEGRITY</span>
+        <button type="button" class="ops-btn primary" id="runSelfTestBtn">RUN BULLETPROOF SELF-TEST</button>
+      </div>
+
+      <div class="ops-status" id="opsStatus" role="status"></div>
+    </div>
+  </div>
+
+  <script>
+    /* Top-Level Diagnostic Catcher */
+    window.onerror = function (msg, src, line) {
+      var banner = document.getElementById("errorBanner");
+      if (banner) {
+        banner.style.display = "block";
+        banner.textContent = "HUD DIAGNOSTIC FAULT [L" + line + "]: " + msg;
+      }
+      return false;
+    };
+
+    (function () {
+      "use strict";
+
+      try {
+        var STORAGE_KEY = "iron_streak_84_v1";
+
+        /* ====================================================================
+           1. ACTION CINEMA QUIP DATABASE (28 QUIPS: ROCKY IV x JCVD x ARNOLD)
+           ==================================================================== */
+        var PUSH_QUIPS = [
+          { src: "DUTCH // VAL VERDE", line: "Do it! Do it NOW! Day {STREAK} is locked in steel! Get to the choppah!" },
+          { src: "ROCKY IV // KRASNOYARSK", line: "No pain! No pain! You climbed the Siberian mountain for day {STREAK}! Keep punching!" },
+          { src: "KUMITE // HONG KONG", line: "Full-contact splits between two trucks! Total focus! Day {STREAK} belongs to you!" },
+          { src: "PREDATOR // JUNGLE HUD", line: "If it bleeds, we can kill it! And laziness just bled out on day {STREAK}!" },
+          { src: "T-800 // CYBERDYNE", line: "Come with me if you want to lift! Day {STREAK} terminated. I'll be back tomorrow!" },
+          { src: "IVAN DRAGO // MOSCOW", line: "You are like a piece of iron! {TOTAL} total pushes recorded. Unbreakable!" },
+          { src: "TONG PO // KICKBOXER", line: "Kick the concrete pillar until it crumbles! Day {STREAK} forged in pure willpower!" },
+          { src: "COMMANDO // VAL VERDE", line: "Remember when I promised to push the button today? I didn't lie! Day {STREAK}!" },
+          { src: "APOLLO CREED // EXHIBITION", line: "There is no tomorrow! There is no tomorrow! You crushed day {STREAK} right now!" },
+          { src: "UNIVERSAL SOLDIER", line: "All systems nominal. Heart rate steady. Day {STREAK} executed with lethal precision!" },
+          { src: "PREDATOR // MUD CAMO", line: "Cover yourself in cold mud and outsmart the hunter! Day {STREAK} stealth victory!" },
+          { src: "PUMPING IRON // VENICE", line: "The greatest feeling you can get is the pump of day {STREAK}! That is discipline!" },
+          { src: "BLOODSPORT // DUX RYU", line: "Dim Mak death touch on procrastination! {TOTAL} pushes in the combat ledger!" },
+          { src: "ROCKY IV // BARN TRAINING", line: "Lifting logs in the snow while machines watch! Day {STREAK} pure heart!" },
+          { src: "TOTAL RECALL // MARS", line: "Consider that a divorce from weakness! Day {STREAK} locked into your memory!" },
+          { src: "LIONHEART // LEGION", line: "Wrong bet! You never bet against a warrior on a {STREAK}-day streak!" },
+          { src: "PREDATOR // LOG TRAP", line: "Spring the deadfall trap! You crushed the daily target for day {STREAK}!" },
+          { src: "TERMINATOR 2 // STEEL MILL", line: "Hasta la vista, excuses! Day {STREAK} solidified in molten iron!" },
+          { src: "TIME COP // 1994", line: "Same matter cannot occupy the same space, and zero days can break your {STREAK}-day run!" },
+          { src: "RUNNING MAN // STADIUM", line: "Here is Subzero—now plain zero! You demolished day {STREAK}!" },
+          { src: "ROCKY BALBOA // SPEECH", line: "It ain't about how hard you hit, it's about showing up every single day! Day {STREAK}!" },
+          { src: "HARD TARGET // NEW ORLEANS", line: "Roundhouse kick to complacency! {TOTAL} total pushes and counting!" },
+          { src: "CONAN // HYBORIA", line: "Crush your doubts, see them driven before you! Day {STREAK} is yours!" },
+          { src: "PREDATOR // FINAL STAND", line: "You are one ugly excuse—and you just got obliterated on day {STREAK}!" },
+          { src: "DOUBLE IMPACT // TWINS", line: "Double the power, zero hesitation! Day {STREAK} registered on the thermal grid!" },
+          { src: "LAST ACTION HERO", line: "Big mistake! Excuses thought they could stop you on day {STREAK}!" },
+          { src: "ROCKY IV // HEARTS ON FIRE", line: "Hearts on fire, strong desire! Day {STREAK} burns bright on the radar!" },
+          { src: "CYBORG // WASTELAND", line: "Steel muscle and iron nerve! {TOTAL} total pushes etched into history!" }
+        ];
+
+        var LOCKED_QUIPS = [
+          { src: "CYBERDYNE HUD // ARMED", line: "Easy, soldier! You already crushed today's push! Rest your muscles for day {NEXT}!" },
+          { src: "DUTCH // EXTRACTION ZONE", line: "Hold your fire! Today's target is already neutralized! Return at midnight for day {NEXT}!" },
+          { src: "KUMITE REFEREE // STOP", line: "Point already awarded! You have {STREAK} straight days. Save your fury for tomorrow!" },
+          { src: "ROCKY IV // CORNER MAN", line: "Save it for the next round, champ! Today is won. Day {NEXT} unlocks at midnight!" },
+          { src: "T-800 // STANDBY MODE", line: "Negative. Daily quota of 1 push is complete. Recharging plasma cells for day {NEXT}." }
+        ];
+
+        var RANKS = [
+          { min: 0, title: "SIBERIAN RECRUIT", next: 3 },
+          { min: 3, title: "VAL VERDE COMMANDO", next: 7 },
+          { min: 7, title: "KUMITE CONTENDER", next: 14 },
+          { min: 14, title: "THERMAL HUNTER", next: 30 },
+          { min: 30, title: "CYBERDYNE T-800", next: 60 },
+          { min: 60, title: "HEAVYWEIGHT CHAMPION", next: 100 },
+          { min: 100, title: "IMMORTAL IRON LEGEND", next: 100 }
+        ];
+
+        /* ====================================================================
+           2. DATE & STATE HELPERS (LOCAL CALENDAR DAY STRICT ENFORCEMENT)
+           ==================================================================== */
+        function getLocalDateKey(dateObj) {
+          var d = dateObj || new Date();
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1).padStart(2, "0");
+          var day = String(d.getDate()).padStart(2, "0");
+          return y + "-" + m + "-" + day;
+        }
+
+        function parseDateKey(key) {
+          var parts = String(key || "").split("-");
+          if (parts.length !== 3) return null;
+          var y = Number(parts[0]);
+          var m = Number(parts[1]) - 1;
+          var d = Number(parts[2]);
+          var dt = new Date(y, m, d, 12, 0, 0, 0);
+          return isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function addDaysToKey(key, deltaDays) {
+          var dt = parseDateKey(key) || new Date();
+          dt.setDate(dt.getDate() + deltaDays);
+          return getLocalDateKey(dt);
+        }
+
+        function diffCalendarDays(earlierKey, laterKey) {
+          var a = parseDateKey(earlierKey);
+          var b = parseDateKey(laterKey);
+          if (!a || !b) return 0;
+          var msPerDay = 24 * 60 * 60 * 1000;
+          return Math.round((b.getTime() - a.getTime()) / msPerDay);
+        }
+
+        function createDefaultState() {
+          return {
+            currentStreak: 0,
+            totalPushes: 0,
+            armor: 0,
+            lastPushDate: null,
+            history: {}, // { "YYYY-MM-DD": "pushed" | "frozen" }
+            missionLabel: "DAILY IRON DISCIPLINE",
+            muted: false,
+            lastQuipIdx: -1
+          };
+        }
+
+        function sanitizeState(raw) {
+          var base = createDefaultState();
+          if (!raw || typeof raw !== "object") return base;
+          base.currentStreak = Math.max(0, Math.floor(Number(raw.currentStreak) || 0));
+          base.totalPushes = Math.max(0, Math.floor(Number(raw.totalPushes) || 0));
+          base.armor = Math.min(2, Math.max(0, Math.floor(Number(raw.armor) || 0)));
+          base.lastPushDate = typeof raw.lastPushDate === "string" && parseDateKey(raw.lastPushDate) ? raw.lastPushDate : null;
+          base.missionLabel = typeof raw.missionLabel === "string" && raw.missionLabel.trim()
+            ? raw.missionLabel.trim().slice(0, 42)
+            : "DAILY IRON DISCIPLINE";
+          base.muted = Boolean(raw.muted);
+          base.lastQuipIdx = Number.isInteger(raw.lastQuipIdx) ? raw.lastQuipIdx : -1;
+
+          if (raw.history && typeof raw.history === "object") {
+            var keys = Object.keys(raw.history);
+            for (var i = 0; i < keys.length; i++) {
+              var k = keys[i];
+              var v = raw.history[k];
+              if (parseDateKey(k) && (v === "pushed" || v === "frozen")) {
+                base.history[k] = v;
+              }
+            }
+          }
+          return base;
+        }
+
+        function loadState() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createDefaultState();
+            return sanitizeState(JSON.parse(raw));
+          } catch (e) {
+            return createDefaultState();
+          }
+        }
+
+        function saveState(st) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+          } catch (e) {
+            /* Graceful fallback if storage quota exceeded */
+          }
+        }
+
+        /* ====================================================================
+           3. STREAK & THERMAL CLOAK ARMOR ENGINE
+           ==================================================================== */
+        function reconcileStreakForDate(st, todayKey) {
+          if (!st.lastPushDate || st.currentStreak <= 0) return null;
+          var gap = diffCalendarDays(st.lastPushDate, todayKey);
+          if (gap <= 1) {
+            return null; // Current or yesterday: streak intact
+          }
+          if (gap === 2 && st.armor > 0) {
+            // Single missed day (yesterday) covered automatically by Thermal Cloak Armor
+            var missedKey = addDaysToKey(todayKey, -1);
+            if (!st.history[missedKey]) {
+              st.armor = Math.max(0, st.armor - 1);
+              st.history[missedKey] = "frozen";
+              st.lastPushDate = missedKey; // Bridge the gap so today counts as consecutive
+              return "CLOAK_DEPLOYED";
+            }
+          }
+          // More than 1 missed day or no armor left -> streak resets
+          st.currentStreak = 0;
+          return "STREAK_RESET";
+        }
+
+        function executePushOnDate(st, todayKey) {
+          var reconcileEvent = reconcileStreakForDate(st, todayKey);
+
+          if (st.history[todayKey] === "pushed") {
+            return { ok: false, reason: "ALREADY_PUSHED", reconcileEvent: reconcileEvent };
+          }
+
+          if (st.lastPushDate && diffCalendarDays(st.lastPushDate, todayKey) === 1) {
+            st.currentStreak += 1;
+          } else {
+            st.currentStreak = 1;
+          }
+
+          st.totalPushes += 1;
+          st.lastPushDate = todayKey;
+          st.history[todayKey] = "pushed";
+
+          var earnedArmor = false;
+          if (st.currentStreak > 0 && st.currentStreak % 7 === 0 && st.armor < 2) {
+            st.armor += 1;
+            earnedArmor = true;
+          }
+
+          return {
+            ok: true,
+            earnedArmor: earnedArmor,
+            reconcileEvent: reconcileEvent
+          };
+        }
+
+        function undoTodayPush(st, todayKey) {
+          if (st.history[todayKey] !== "pushed") return false;
+          delete st.history[todayKey];
+          st.totalPushes = Math.max(0, st.totalPushes - 1);
+
+          // If earning armor happened on this 7th day, roll it back safely
+          if (st.currentStreak > 0 && st.currentStreak % 7 === 0 && st.armor > 0) {
+            st.armor = Math.max(0, st.armor - 1);
+          }
+
+          st.currentStreak = Math.max(0, st.currentStreak - 1);
+
+          // Find most recent prior active day
+          var prevKey = addDaysToKey(todayKey, -1);
+          if (st.history[prevKey] === "pushed" || st.history[prevKey] === "frozen") {
+            st.lastPushDate = prevKey;
+          } else {
+            st.lastPushDate = null;
+            st.currentStreak = 0;
+          }
+          return true;
+        }
+
+        /* ====================================================================
+           4. WEB AUDIO 80s ANALOG SYNTH & NATURAL BARITONE ARNOLD VOICE ENGINE
+           ==================================================================== */
+        var audioCtx = null;
+        var cachedVoices = [];
+
+        function refreshVoices() {
+          if (!("speechSynthesis" in window)) return;
+          try {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+          } catch (e) {
+            cachedVoices = [];
+          }
+        }
+
+        if ("speechSynthesis" in window) {
+          refreshVoices();
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+
+        function pickBestArnoldVoice() {
+          if (!cachedVoices.length) refreshVoices();
+          if (!cachedVoices.length) return null;
+
+          var englishVoices = cachedVoices.filter(function (v) {
+            return v.lang && v.lang.toLowerCase().indexOf("en") === 0;
+          });
+          var pool = englishVoices.length ? englishVoices : cachedVoices;
+
+          var preferredNames = [
+            "daniel", "alex", "fred", "tom", "oliver", "arthur", "bruce",
+            "ralph", "lee", "gordon", "aaron", "david", "mark", "james",
+            "george", "male", "uk english male", "us english male"
+          ];
+
+          for (var i = 0; i < preferredNames.length; i++) {
+            var target = preferredNames[i];
+            for (var j = 0; j < pool.length; j++) {
+              if (pool[j].name.toLowerCase().indexOf(target) !== -1) {
+                return pool[j];
+              }
+            }
+          }
+          return pool[0];
+        }
+
+        function play80sImpactAudio(isVictoryPush) {
+          if (state.muted) return;
+          var AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCtor) return;
+
+          try {
+            if (!audioCtx) audioCtx = new AudioContextCtor();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+
+            var now = audioCtx.currentTime;
+
+            // 1. Sub-bass chest thump
+            var subOsc = audioCtx.createOscillator();
+            var subGain = audioCtx.createGain();
+            subOsc.type = "sine";
+            subOsc.frequency.setValueAtTime(isVictoryPush ? 125 : 95, now);
+            subOsc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+            subGain.gain.setValueAtTime(0.45, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            subOsc.connect(subGain);
+            subGain.connect(audioCtx.destination);
+            subOsc.start(now);
+            subOsc.stop(now + 0.31);
+
+            // 2. 80s Analog Sawtooth Brass Power Fifth
+            var freqs = isVictoryPush ? [110, 164.81, 220] : [98, 146.83];
+            for (var i = 0; i < freqs.length; i++) {
+              var osc = audioCtx.createOscillator();
+              var filter = audioCtx.createBiquadFilter();
+              var gain = audioCtx.createGain();
+
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(freqs[i], now);
+              if (isVictoryPush) {
+                osc.frequency.setValueAtTime(freqs[i] * 1.122, now + 0.14);
+              }
+
+              filter.type = "lowpass";
+              filter.frequency.setValueAtTime(380, now);
+              filter.frequency.exponentialRampToValueAtTime(1950, now + 0.08);
+              filter.frequency.exponentialRampToValueAtTime(420, now + 0.42);
+
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(audioCtx.destination);
+
+              osc.start(now);
+              osc.stop(now + 0.46);
+            }
+          } catch (e) {
+            /* Ignore audio block errors */
+          }
+        }
+
+        function speakArnoldQuip(text) {
+          if (state.muted || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance(text);
+            var voice = pickBestArnoldVoice();
+            if (voice) {
+              utter.voice = voice;
+              utter.lang = voice.lang || "en-US";
+            } else {
+              utter.lang = "en-US";
+            }
+            utter.pitch = 0.78;
+            utter.rate = 0.90;
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            /* Graceful fallback on restricted webviews */
+          }
+        }
+
+        /* ====================================================================
+           5. DOM REFERENCES & AUTO-SCROLLING MESSAGE BUBBLE ENGINE
+           ==================================================================== */
+        var state = loadState();
+        var undoArmed = false;
+        var undoTimer = null;
+
+        var els = {
+          hudShell: document.getElementById("hudShell"),
+          thermalFlash: document.getElementById("thermalFlash"),
+          missionDisplay: document.getElementById("missionDisplay"),
+          muteBtn: document.getElementById("muteBtn"),
+          opsOpenBtn: document.getElementById("opsOpenBtn"),
+          streakVal: document.getElementById("streakVal"),
+          totalVal: document.getElementById("totalVal"),
+          armorVal: document.getElementById("armorVal"),
+          weekStrip: document.getElementById("weekStrip"),
+          mainPushBtn: document.getElementById("mainPushBtn"),
+          btnMainLabel: document.getElementById("btnMainLabel"),
+          btnSubLabel: document.getElementById("btnSubLabel"),
+          quipBox: document.getElementById("quipBox"),
+          quipSource: document.getElementById("quipSource"),
+          quipLine: document.getElementById("quipLine"),
+          triReticle: document.getElementById("triReticle"),
+          rankBadge: document.getElementById("rankBadge"),
+          countdownTag: document.getElementById("countdownTag"),
+          progressFill: document.getElementById("progressFill"),
+          opsModal: document.getElementById("opsModal"),
+          opsCloseBtn: document.getElementById("opsCloseBtn"),
+          missionInput: document.getElementById("missionInput"),
+          saveMissionBtn: document.getElementById("saveMissionBtn"),
+          historyGrid: document.getElementById("historyGrid"),
+          undoTodayBtn: document.getElementById("undoTodayBtn"),
+          downloadIcsBtn: document.getElementById("downloadIcsBtn"),
+          exportJsonBtn: document.getElementById("exportJsonBtn"),
+          importJsonBtn: document.getElementById("importJsonBtn"),
+          jsonBuffer: document.getElementById("jsonBuffer"),
+          runSelfTestBtn: document.getElementById("runSelfTestBtn"),
+          opsStatus: document.getElementById("opsStatus")
+        };
+
+        var quipScrollRaf = null;
+        var quipScrollDelay = null;
+        var quipUserOverride = false;
+
+        function cancelQuipAutoScroll() {
+          if (quipScrollDelay !== null) {
+            clearTimeout(quipScrollDelay);
+            quipScrollDelay = null;
+          }
+          if (quipScrollRaf !== null) {
+            cancelAnimationFrame(quipScrollRaf);
+            quipScrollRaf = null;
+          }
+        }
+
+        function startQuipAutoScroll() {
+          cancelQuipAutoScroll();
+          quipUserOverride = false;
+          var box = els.quipBox;
+          if (!box) return;
+          box.scrollTop = 0;
+
+          requestAnimationFrame(function () {
+            var maxScroll = box.scrollHeight - box.clientHeight;
+            if (maxScroll <= 2) return;
+
+            quipScrollDelay = setTimeout(function () {
+              var duration = Math.min(5000, Math.max(1600, maxScroll * 48));
+              var start = performance.now();
+
+              function tick(now) {
+                if (quipUserOverride) {
+                  quipScrollRaf = null;
+                  return;
+                }
+                var t = Math.min(1, (now - start) / duration);
+                var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                box.scrollTop = maxScroll * ease;
+                if (t < 1) {
+                  quipScrollRaf = requestAnimationFrame(tick);
+                } else {
+                  quipScrollRaf = null;
+                }
+              }
+
+              quipScrollRaf = requestAnimationFrame(tick);
+            }, 850);
+          });
+        }
+
+        ["wheel", "touchstart", "pointerdown"].forEach(function (evt) {
+          els.quipBox.addEventListener(evt, function () {
+            quipUserOverride = true;
+            cancelQuipAutoScroll();
+          }, { passive: true });
+        });
+
+        window.addEventListener("resize", startQuipAutoScroll);
+
+        function formatQuip(template) {
+          return template
+            .replace(/\{STREAK\}/g, String(state.currentStreak))
+            .replace(/\{NEXT\}/g, String(state.currentStreak + 1))
+            .replace(/\{TOTAL\}/g, String(state.totalPushes));
+        }
+
+        function showQuip(quipObj, speak) {
+          var text = formatQuip(quipObj.line);
+          els.quipSource.textContent = quipObj.src;
+          els.quipLine.textContent = '"' + text + '"';
+
+          els.quipBox.classList.remove("quip-punch");
+          void els.quipBox.offsetWidth;
+          els.quipBox.classList.add("quip-punch");
+
+          els.triReticle.classList.add("lock");
+          setTimeout(function () {
+            els.triReticle.classList.remove("lock");
+          }, 750);
+
+          startQuipAutoScroll();
+          if (speak) speakArnoldQuip(text);
+        }
+
+        function triggerCinemaImpact() {
+          els.hudShell.classList.remove("hud-shake");
+          void els.hudShell.offsetWidth;
+          els.hudShell.classList.add("hud-shake");
+
+          els.thermalFlash.classList.remove("active");
+          void els.thermalFlash.offsetWidth;
+          els.thermalFlash.classList.add("active");
+        }
+
+        /* ====================================================================
+           6. HUD RENDERING & LIVE MIDNIGHT COUNTDOWN
+           ==================================================================== */
+        function getRankInfo(streak) {
+          var current = RANKS[0];
+          for (var i = 0; i < RANKS.length; i++) {
+            if (streak >= RANKS[i].min) {
+              current = RANKS[i];
+            }
+          }
+          var pct = 100;
+          if (current.next > current.min) {
+            pct = Math.min(100, Math.round(((streak - current.min) / (current.next - current.min)) * 100));
+          }
+          return { title: current.title, pct: pct };
+        }
+
+        function renderHUD() {
+          var todayKey = getLocalDateKey(new Date());
+          reconcileStreakForDate(state, todayKey);
+          saveState(state);
+
+          els.missionDisplay.textContent = "OBJ: " + state.missionLabel;
+          els.muteBtn.textContent = state.muted ? "SFX: OFF" : "SFX: ON";
+          els.muteBtn.classList.toggle("muted", state.muted);
+
+          els.streakVal.textContent = String(state.currentStreak);
+          els.totalVal.textContent = String(state.totalPushes);
+          els.armorVal.textContent = state.armor + "/2";
+
+          var pushedToday = state.history[todayKey] === "pushed";
+          if (pushedToday) {
+            els.mainPushBtn.classList.add("armed-locked");
+            els.btnMainLabel.textContent = "LOCKED";
+            els.btnSubLabel.textContent = "PUSHED TODAY";
+          } else {
+            els.mainPushBtn.classList.remove("armed-locked");
+            els.btnMainLabel.textContent = "PUSH";
+            els.btnSubLabel.textContent = "1 PUSH / DAY";
+          }
+
+          // Render 7-Day Telemetry Strip
+          var dayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+          var weekHtml = "";
+          for (var offset = -6; offset <= 0; offset++) {
+            var k = addDaysToKey(todayKey, offset);
+            var dt = parseDateKey(k);
+            var status = state.history[k] || "";
+            var cls = "day-pip";
+            if (status === "pushed") cls += " pushed";
+            else if (status === "frozen") cls += " frozen";
+            if (offset === 0) cls += " today";
+            var label = offset === 0 ? "NOW" : dayNames[dt.getDay()];
+            weekHtml += '<div class="day-cell"><div class="' + cls + '"></div><span class="day-tag">' + label + "</span></div>";
+          }
+          els.weekStrip.innerHTML = weekHtml;
+
+          // Rank & Milestone Bar
+          var rank = getRankInfo(state.currentStreak);
+          els.rankBadge.textContent = "RANK: " + rank.title;
+          els.progressFill.style.width = rank.pct + "%";
+        }
+
+        function renderHistoryGrid() {
+          var todayKey = getLocalDateKey(new Date());
+          var html = "";
+          for (var offset = -13; offset <= 0; offset++) {
+            var k = addDaysToKey(todayKey, offset);
+            var status = state.history[k] || "";
+            var cls = "hist-cell";
+            if (status === "pushed") cls += " pushed";
+            else if (status === "frozen") cls += " frozen";
+            var dayNum = k.slice(8, 10);
+            html += '<div class="' + cls + '" title="' + k + '">' + dayNum + "</div>";
+          }
+          els.historyGrid.innerHTML = html;
+        }
+
+        function updateMidnightCountdown() {
+          var now = new Date();
+          var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+          var diffSec = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
+          var h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+          var m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+          var s = String(diffSec % 60).padStart(2, "0");
+          els.countdownTag.textContent = "NEXT: " + h + ":" + m + ":" + s;
+
+          // Auto-reconcile if clock crosses midnight while app stays open
+          var todayKey = getLocalDateKey(now);
+          if (els.mainPushBtn.classList.contains("armed-locked") && state.history[todayKey] !== "pushed") {
+            renderHUD();
+          }
+        }
+
+        /* ====================================================================
+           7. USER INTERACTIONS & OPS MODAL UTILITIES
+           ==================================================================== */
+        els.mainPushBtn.addEventListener("click", function () {
+          var todayKey = getLocalDateKey(new Date());
+          var result = executePushOnDate(state, todayKey);
+          saveState(state);
+          renderHUD();
+          triggerCinemaImpact();
+
+          if (result.ok) {
+            play80sImpactAudio(true);
+            var idx = Math.floor(Math.random() * PUSH_QUIPS.length);
+            if (idx === state.lastQuipIdx && PUSH_QUIPS.length > 1) {
+              idx = (idx + 1) % PUSH_QUIPS.length;
+            }
+            state.lastQuipIdx = idx;
+            saveState(state);
+
+            var chosen = {
+              src: PUSH_QUIPS[idx].src,
+              line: PUSH_QUIPS[idx].line
+            };
+            if (result.earnedArmor) {
+              chosen.line += " BONUS: THERMAL CLOAK ARMOR EARNED (" + state.armor + "/2)!";
+            }
+            showQuip(chosen, true);
+          } else {
+            play80sImpactAudio(false);
+            var lIdx = Math.floor(Math.random() * LOCKED_QUIPS.length);
+            showQuip(LOCKED_QUIPS[lIdx], true);
+          }
+        });
+
+        els.muteBtn.addEventListener("click", function () {
+          state.muted = !state.muted;
+          if (state.muted && "speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          saveState(state);
+          renderHUD();
+        });
+
+        function showOpsStatus(msg, isError) {
+          els.opsStatus.textContent = msg;
+          els.opsStatus.classList.toggle("error", Boolean(isError));
+          els.opsStatus.classList.add("visible");
+        }
+
+        els.opsOpenBtn.addEventListener("click", function () {
+          els.missionInput.value = state.missionLabel;
+          els.opsStatus.classList.remove("visible");
+          undoArmed = false;
+          els.undoTodayBtn.textContent = "UNDO TODAY";
+          renderHistoryGrid();
+          els.opsModal.classList.add("open");
+        });
+
+        els.opsCloseBtn.addEventListener("click", function () {
+          els.opsModal.classList.remove("open");
+        });
+
+        els.opsModal.addEventListener("click", function (e) {
+          if (e.target === els.opsModal) {
+            els.opsModal.classList.remove("open");
+          }
+        });
+
+        els.saveMissionBtn.addEventListener("click", function () {
+          var val = els.missionInput.value.trim();
+          state.missionLabel = val ? val.slice(0, 42).toUpperCase() : "DAILY IRON DISCIPLINE";
+          saveState(state);
+          renderHUD();
+          showOpsStatus("Mission objective updated.", false);
+        });
+
+        els.undoTodayBtn.addEventListener("click", function () {
+          var todayKey = getLocalDateKey(new Date());
+          if (state.history[todayKey] !== "pushed") {
+            showOpsStatus("No push recorded today to undo.", true);
+            return;
+          }
+          if (!undoArmed) {
+            undoArmed = true;
+            els.undoTodayBtn.textContent = "CONFIRM UNDO?";
+            clearTimeout(undoTimer);
+            undoTimer = setTimeout(function () {
+              undoArmed = false;
+              els.undoTodayBtn.textContent = "UNDO TODAY";
+            }, 3500);
+            return;
+          }
+          undoArmed = false;
+          els.undoTodayBtn.textContent = "UNDO TODAY";
+          undoTodayPush(state, todayKey);
+          saveState(state);
+          renderHUD();
+          renderHistoryGrid();
+          showOpsStatus("Today's push reverted. Trigger re-armed.", false);
+        });
+
+        els.downloadIcsBtn.addEventListener("click", function () {
+          var now = new Date();
+          var stamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+          var y = now.getFullYear();
+          var m = String(now.getMonth() + 1).padStart(2, "0");
+          var d = String(now.getDate()).padStart(2, "0");
+          var ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//IRON STREAK 84//TACTICAL HUD//EN",
+            "BEGIN:VEVENT",
+            "UID:iron-streak-84-" + stamp + "@local",
+            "DTSTAMP:" + stamp,
+            "DTSTART:" + y + m + d + "T080000",
+            "DTEND:" + y + m + d + "T081500",
+            "RRULE:FREQ=DAILY",
+            "SUMMARY:IRON STREAK '84 - " + state.missionLabel,
+            "DESCRIPTION:Do it NOW! Push your daily button to keep your iron streak alive.",
+            "END:VEVENT",
+            "END:VCALENDAR"
+          ].join("\r\n");
+
+          var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "iron-streak-84-daily.ics";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showOpsStatus("Downloaded daily .ICS calendar reminder.", false);
+        });
+
+        els.exportJsonBtn.addEventListener("click", function () {
+          var payload = JSON.stringify(state, null, 2);
+          els.jsonBuffer.value = payload;
+          els.jsonBuffer.select();
+          try {
+            document.execCommand("copy");
+            showOpsStatus("JSON backup exported & copied to clipboard.", false);
+          } catch (e) {
+            showOpsStatus("JSON backup populated in box above.", false);
+          }
+        });
+
+        els.importJsonBtn.addEventListener("click", function () {
+          var raw = els.jsonBuffer.value.trim();
+          if (!raw) {
+            showOpsStatus("Paste a valid JSON backup first.", true);
+            return;
+          }
+          try {
+            var parsed = JSON.parse(raw);
+            state = sanitizeState(parsed);
+            saveState(state);
+            renderHUD();
+            renderHistoryGrid();
+            showOpsStatus("Backup restored successfully (" + state.currentStreak + "-day streak).", false);
+          } catch (e) {
+            showOpsStatus("Invalid JSON payload. Restore aborted.", true);
+          }
+        });
+
+        /* ====================================================================
+           8. AUTOMATED BULLETPROOF SELF-TEST SUITE
+           ==================================================================== */
+        els.runSelfTestBtn.addEventListener("click", function () {
+          var backupSnapshot = JSON.stringify(state);
+          var backupQuipText = els.quipLine.textContent;
+          var backupQuipSrc = els.quipSource.textContent;
+
+          try {
+            // Test 1: localStorage corruption recovery
+            var corrupted = sanitizeState(null);
+            if (corrupted.currentStreak !== 0 || corrupted.armor !== 0) {
+              throw new Error("Corruption sanitization failed");
+            }
+            localStorage.setItem(STORAGE_KEY, "{BROKEN_JSON_DATA");
+            var recovered = loadState();
+            if (recovered.currentStreak !== 0) {
+              throw new Error("Corrupted storage recovery failed");
+            }
+
+            // Test 2: 100-day simulation & Armor Cap (max 2)
+            var sim = createDefaultState();
+            var startDay = "2026-01-01";
+            for (var d = 0; d < 100; d++) {
+              var dayKey = addDaysToKey(startDay, d);
+              var res = executePushOnDate(sim, dayKey);
+              if (!res.ok) throw new Error("Failed push on day " + d);
+              if (sim.armor > 2) throw new Error("Armor exceeded max cap of 2");
+            }
+            if (sim.currentStreak !== 100 || sim.totalPushes !== 100 || sim.armor !== 2) {
+              throw new Error("100-day tally mismatch: " + sim.currentStreak);
+            }
+
+            // Test 3: Same-day double-push lock
+            var day100 = addDaysToKey(startDay, 99);
+            var dupRes = executePushOnDate(sim, day100);
+            if (dupRes.ok || sim.totalPushes !== 100) {
+              throw new Error("Same-day double push was not blocked");
+            }
+
+            // Test 4: Thermal Cloak Armor auto-deployment on 1 missed day
+            var day102 = addDaysToKey(startDay, 101); // Skips day 101 (index 100)
+            var cloakRes = executePushOnDate(sim, day102);
+            if (!cloakRes.ok || cloakRes.reconcileEvent !== "CLOAK_DEPLOYED" || sim.armor !== 1 || sim.currentStreak !== 101) {
+              throw new Error("Thermal Cloak Armor failed to bridge single missed day");
+            }
+
+            // Test 5: Message bubble overflow & auto-scroll geometry check
+            els.quipLine.textContent =
+              '"Test overflow geometry: ' +
+              new Array(18).fill("Do it NOW! Iron discipline conquers every obstacle!").join(" ") +
+              '"';
+            startQuipAutoScroll();
+            var boxRect = els.quipBox.getBoundingClientRect();
+            var shellRect = els.hudShell.getBoundingClientRect();
+            if (boxRect.bottom > shellRect.bottom + 1 || els.quipBox.scrollHeight <= els.quipBox.clientHeight) {
+              throw new Error("Quip box geometry or overflow scroll failed");
+            }
+
+            // Restore live user state cleanly
+            state = sanitizeState(JSON.parse(backupSnapshot));
+            saveState(state);
+            els.quipSource.textContent = backupQuipSrc;
+            els.quipLine.textContent = backupQuipText;
+            renderHUD();
+            renderHistoryGrid();
+            startQuipAutoScroll();
+
+            showOpsStatus(
+              "ALL 5 STRESS TESTS PASSED: Storage recovery, 100-day run, armor cap/deploy, double-push lock & auto-scroll geometry verified. Live state restored.",
+              false
+            );
+          } catch (err) {
+            state = sanitizeState(JSON.parse(backupSnapshot));
+            saveState(state);
+            els.quipSource.textContent = backupQuipSrc;
+            els.quipLine.textContent = backupQuipText;
+            renderHUD();
+            showOpsStatus("SELF-TEST FAULT: " + err.message, true);
+          }
+        });
+
+        /* ====================================================================
+           9. INITIAL BOOT SEQUENCE
+           ==================================================================== */
+        renderHUD();
+        updateMidnightCountdown();
+        setInterval(updateMidnightCountdown, 1000);
+        startQuipAutoScroll();
+      } catch (fatalErr) {
+        var banner = document.getElementById("errorBanner");
+        if (banner) {
+          banner.style.display = "block";
+          banner.textContent = "HUD BOOT ERROR: " + fatalErr.message;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
